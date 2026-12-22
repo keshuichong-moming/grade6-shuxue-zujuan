@@ -36,13 +36,46 @@
     input.value = '';
     openBook();
   };
-  async function fetchFile(id, key){
+  const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
+  async function getBytes(id){
     const path = 'assets/' + id + '.bin';
-    const response = await fetch(path, {credentials:'omit'});
-    if (!response.ok) throw new Error('教材加载失败');
-    const data = new Uint8Array(await response.arrayBuffer());
+    for (let attempt=0;attempt<3;attempt++) {
+      if (attempt) {
+        if (id==='catalog') note.textContent='正在重新连接教材…';
+        await pause(attempt*650);
+      }
+      const controller = new AbortController();
+      const deadline = setTimeout(()=>controller.abort(), id==='catalog'?12000:25000);
+      try {
+        const response = await fetch(path,{credentials:'omit',signal:controller.signal,
+          cache:attempt?'reload':'default'});
+        if (!response.ok) throw new Error('教材加载失败');
+        return new Uint8Array(await response.arrayBuffer());
+      } catch(error) {
+        if (attempt===2) throw error;
+      } finally {
+        clearTimeout(deadline);
+      }
+    }
+  }
+  async function fetchFile(id,key){
+    const data = await getBytes(id);
     return crypto.subtle.decrypt({name:'AES-GCM', iv:data.subarray(0,12),
       additionalData:encoder.encode(id)}, key, data.subarray(12));
+  }
+  function loadApp(attempt=0){
+    const script = document.createElement('script');
+    script.src = 'app.js?v=1.2.1' + (attempt?'&retry='+attempt:'');
+    script.onerror = () => {
+      script.remove();
+      if (attempt<2) setTimeout(()=>loadApp(attempt+1),750);
+      else failNetwork();
+    };
+    script.onload = () => {
+      document.body.classList.remove('opening');
+      gate.remove();
+    };
+    document.head.appendChild(script);
   }
   async function openBook(){
     if (working) return;
@@ -70,14 +103,7 @@
           return URL.createObjectURL(new Blob([data],{type:'image/webp'}));
         }
       };
-      const script = document.createElement('script');
-      script.src = 'app.js?v=1.2.1';
-      script.onerror = failNetwork;
-      script.onload = () => {
-        document.body.classList.remove('opening');
-        gate.remove();
-      };
-      document.head.appendChild(script);
+      loadApp();
     } catch(error) {
       working = false;
       if (error.name === 'OperationError') {

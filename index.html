@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css?v=1.2.1">
-  <script defer src="start.js?v=1.2.1"></script>
+  <link rel="preload" href="start.js?v=1.2.2" as="script">
 </head>
 <body class="opening">
   <section id="opening" aria-live="polite">
@@ -52,5 +52,19 @@
   <dialog id="modal"></dialog>
   <div id="notice" role="status" aria-live="polite"></div>
   <noscript>请在浏览器中启用 JavaScript 以打开教材和组卷。</noscript>
+<script>
+    (function start(attempt){
+      const script=document.createElement('script');
+      script.src='start.js?v=1.2.2'+(attempt?'&retry='+attempt:'');
+      script.onerror=()=>{
+        if (attempt<2) return setTimeout(()=>start(attempt+1),650);
+        document.querySelector('#open-note').textContent='连接暂时中断，请检查网络后重试。';
+        const retry=document.querySelector('#retry');
+        retry.hidden=false;
+        retry.onclick=()=>location.reload();
+      };
+      document.head.appendChild(script);
+    })(0);
+  </script>
 </body>
 </html>
