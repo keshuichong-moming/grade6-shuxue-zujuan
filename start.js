@@ -39,6 +39,11 @@
   const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
   async function getBytes(id){
     const path = 'assets/' + id + '.bin' + (id==='catalog'?'?v=2.0':'');
+    if (id==='catalog' && window.earlyCatalog) {
+      const data=await window.earlyCatalog;
+      delete window.earlyCatalog;
+      if (data?.byteLength) return new Uint8Array(data);
+    }
     for (let attempt=0;attempt<3;attempt++) {
       if (attempt) {
         if (id==='catalog') note.textContent='正在重新连接教材…';
@@ -72,6 +77,10 @@
       else failNetwork();
     };
     script.onload = () => {
+      if (!document.querySelector('#stage .question, .review-layout, .bookview')) {
+        failNetwork();
+        return;
+      }
       document.body.classList.remove('opening');
       gate.remove();
     };

@@ -14,8 +14,23 @@
   <meta name="apple-mobile-web-app-title" content="拾题">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=2.0">
-  <link rel="preload" href="start.js?v=2.0" as="script">
+  <meta name="shiti-version" content="2.0.1">
+  <script>
+    // 同时读取首屏需要的程序和受保护的目录。没有私人入口就只加载访问表单。
+    (function(){
+      let known=!!new URLSearchParams(location.hash.slice(1)).get('k');
+      try{known=known||!!localStorage.getItem('shiti-pep6-book-access-v1')}catch{}
+      if(!known)return;
+      const preload=document.createElement('link');
+      preload.rel='preload';preload.as='script';preload.href='app.js?v=2.0';
+      document.head.appendChild(preload);
+      const task=new AbortController(),timer=setTimeout(()=>task.abort(),14000);
+      window.earlyCatalog=fetch('assets/catalog.bin?v=2.0',{credentials:'omit',signal:task.signal})
+        .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).finally(()=>clearTimeout(timer));
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=2.0" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.href='style.css?v=2.0&amp;retry=1'}">
+  <link rel="preload" href="start.js?v=2.0.1" as="script">
 </head>
 <body class="opening">
   <section id="opening" aria-live="polite">
@@ -54,9 +69,15 @@
   <div id="notice" role="status" aria-live="polite"></div>
   <noscript>请在浏览器中启用 JavaScript 以打开教材和组卷。</noscript>
 <script>
+    const firstLoadHint=setTimeout(()=>{
+      const retry=document.querySelector('#retry');
+      if(!retry||!retry.hidden||!document.querySelector('#open-form')?.hidden)return;
+      document.querySelector('#open-note').textContent='连接较慢，仍在读取。可以继续等待，或重新加载。';
+      retry.hidden=false;retry.onclick=()=>location.reload();
+    },14500);
     (function start(attempt){
       const script=document.createElement('script');
-      script.src='start.js?v=2.0'+(attempt?'&retry='+attempt:'');
+      script.src='start.js?v=2.0.1'+(attempt?'&retry='+attempt:'');
       script.onerror=()=>{
         if (attempt<2) return setTimeout(()=>start(attempt+1),650);
         document.querySelector('#open-note').textContent='连接暂时中断，请检查网络后重试。';
