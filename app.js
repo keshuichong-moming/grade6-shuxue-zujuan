@@ -572,35 +572,43 @@ function bindPageGestures(){
  },{passive:false})
 }
 function pagePicker(){
- const set=new Set(chosen.flatMap(q=>q.boxes.map(box=>box[0])));
  const p=mode==='book'?page:teacher.lastPage||visible()[0]?.page||3;
  const marking=mode==='book'&&flagMode;
  const quick=(title,ids)=>ids.length?`<section><h3>${title}</h3><div class="jump-links">${ids.map(n=>`<button class="pg-key ${n===p?'now':''}" ${act('goto',n)}>P${n}</button>`).join('')}</div></section>`:'';
- popup('翻到课本第几页？',`<form id="goForm" class="jump-input">
+ const pickedPages=()=>[...new Set((marking?mistakes():chosen).flatMap(q=>q.boxes.map(box=>box[0])))].sort((a,b)=>a-b);
+ popup('翻到课本第几页？',`${marking?'<div class="jump-record">'+icon('flag',16)+'<span>记入「'+listName()+'」错题本</span></div>':''}<form id="goForm" class="jump-input">
  <input type="text" autocomplete="off" maxlength="3" inputmode="numeric" pattern="[0-9]{1,3}" required id="jumpNum" placeholder="输入 1–119" value="${p>=1&&p<=119?p:''}" aria-label="书上页码">
  <button class="btn primary">翻到这页 ${icon('arrow',16)}</button></form>
  <div id="jumpPreview"></div>
  ${quick('最近翻过',teacher.recent.slice(0,6))}
- ${quick('已选的题在这些页',[...set].sort((a,b)=>a-b))}
- <section><h3>按练习跳转</h3><div class="ex-jump">${targets.flatMap(t=>t.filter(a=>a.s.startsWith('练习')).map(a=>`<button ${act('goto',a.items[0].page)}>${a.s}<small>P${a.items[0].page}</small></button>`)).join('')}</div></section>`,'jump-pop');
+ <div id="chosenPages"></div>
+ <section><h3>按练习跳转</h3><div class="ex-jump">${targets.flatMap(t=>t.filter(a=>a.s.startsWith('练习')).map(a=>`<button ${act('goto',a.items[0].page)}>${a.s}<small>P${a.items[0].page}</small></button>`)).join('')}</div></section>`,marking?'jump-pop jump-flag':'jump-pop');
  const input=$('#jumpNum');
+ const indicatePage=()=>$$('.jump-links [data-act="goto"]',modal).forEach(b=>b.classList.toggle('now',input.value!==''&&+b.dataset.v===+input.value));
+ const recount=()=>{
+  const pages=pickedPages();
+  $('#chosenPages').innerHTML=quick(marking?'记过错题的页码':'已选的题在这些页',pages);
+  $('#jmpCount').textContent=marking?mistakes().length:chosen.length;
+  indicatePage()
+ };
  const preview=()=>{
+  indicatePage();
   const n=+input.value,arr=qs.filter(q=>q.boxes.some(b=>b[0]===n));
   $('#jumpPreview').innerHTML=n<1||n>119||!Number.isInteger(n)?'<p class="hint">请填写书上印的页码，范围为 1–119。</p>':`<section><h3>第 ${n} 页 · ${units[unitOf(n)][2]}<small>${marking?'点题号记错题':'点题号可直接选入'}</small></h3>${[...new Set(arr.map(q=>q.section))].map(name=>`<div class="spot-group"><b>${esc(name)}</b><div class="jump-links">${arr.filter(q=>q.section===name).map(q=>`<button class="pg-key" data-quick="${q.id}" title="${esc(q.title)}" aria-pressed="${marking?isWrong(q.id):selected(q.id)}">${q.num}</button>`).join('')}</div></div>`).join('')||'<span class="hint">本页暂无预设题目，可在原页框选。</span>'}</section>`;
   $$('[data-quick]').forEach(btn=>btn.onclick=()=>{
    const q=byId.get(btn.dataset.quick);
    if(marking){
     setWrong(q);seenPage(n);
-    btn.setAttribute('aria-pressed',isWrong(q.id));$('#jmpCount').textContent=mistakes().length;return
+    btn.setAttribute('aria-pressed',isWrong(q.id));recount();return
    }
    if(selected(q.id))chosen.splice(chosen.indexOf(q),1);else chosen.push(q);
    seenPage(n);refresh(true);btn.setAttribute('aria-pressed',selected(q.id));
-   $('#jmpCount').textContent=chosen.length;btn.blur()
+   recount();btn.blur()
   });
  };
  $('#goForm').onsubmit=e=>{e.preventDefault();jumpValue(input.value)};
  $('.modal-content').insertAdjacentHTML('beforeend','<div class="jump-foot"><button class="btn primary" data-act="close">完成 · '+(marking?'已记':'已选')+' <span id="jmpCount">'+(marking?mistakes().length:chosen.length)+'</span> 题</button></div>');
- input.oninput=preview;preview();input.focus();input.select()
+ input.oninput=preview;preview();recount();input.focus();input.select()
 }
 function pageRef(value){
  const clean=value.normalize('NFKC').trim().replace(/\s+/g,'');

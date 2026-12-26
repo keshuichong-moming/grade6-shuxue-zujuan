@@ -113,7 +113,7 @@
       return;
     }
     // 浏览器缓存了之前的入口页面时，继续支持单独加载和重试。
-    script.src = 'app.js?v=2.1' + (attempt?'&retry='+attempt:'');
+    script.src = 'app.js?v=2.1.1' + (attempt?'&retry='+attempt:'');
     script.onload = finish;
     document.head.appendChild(script);
   }

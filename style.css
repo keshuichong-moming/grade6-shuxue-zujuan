@@ -464,10 +464,10 @@ nav{gap:clamp(18px,2.1vw,34px)}
 .page-picks>span{font-size:13px;color:var(--soft)}
 .page-picks button,.pg-key,.ex-jump button,.number-grid button{flex:none;min-width:35px;height:34px;border-radius:9px;border:1px solid var(--line);color:#4c5068;font-weight:570;padding:0 8px;font-size:14px;gap:5px}
 .page-picks button:hover,.pg-key:hover,.ex-jump button:hover{border-color:#b8affb;background:var(--mist)}
-.page-picks .selected,.page-picks button.selected:hover,.pg-key[aria-pressed="true"],.number-grid button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}
+.page-picks .selected,.page-picks button.selected:hover,.jump-pop button.pg-key[aria-pressed="true"],.number-grid button[aria-pressed="true"]{background:var(--brand);color:white;border-color:var(--brand)}
 .flag-mode{font-size:13px;color:#656983;font-weight:500;gap:4px;min-height:35px;border-radius:8px;padding:0 8px}
 .flag-mode[aria-pressed="true"]{color:#ab5811;background:#fff2df}
-.bookview:has(.flag-mode[aria-pressed="true"]) :is(.hot.selected span,.page-picks .selected){color:white;background:#ce6d24;border-color:#ce6d24}
+.bookview:has(.flag-mode[aria-pressed="true"]) :is(.hot.selected span,.page-picks .selected){color:white;background:#aa4e13;border-color:#aa4e13}
 .bookview:has(.flag-mode[aria-pressed="true"]) .hot.selected{background:#fd9b1b17;border-color:#de862e}
 #bookimg:not(.cropping,.zoomed){touch-action:pan-y pinch-zoom}
 .paper-scroll{overscroll-behavior-x:contain}
@@ -475,6 +475,12 @@ nav{gap:clamp(18px,2.1vw,34px)}
 .page-foot button{min-height:38px}
 .jump-pop,.note-dialog{width:min(530px,94vw)}
 .jump-input{gap:12px}
+.jump-record{display:flex;align-items:center;gap:7px;margin:0 0 12px;padding:9px 12px;border-radius:9px;background:#fff6eb;color:#91400c;font-weight:550;font-size:14px}
+.jump-record span{min-width:0;overflow-wrap:anywhere}
+.jump-flag #jumpPreview h3 small{color:#9b470f}
+.jump-flag #jumpPreview button.pg-key[aria-pressed="true"],.jump-flag .jump-foot .btn.primary{color:#fff;background:#aa4e13;border-color:#aa4e13;box-shadow:none}
+.jump-flag .jump-foot .btn.primary:hover{background:#913e0b}
+.jump-flag input:focus{border-color:#ce6d24;box-shadow:0 0 0 3px #aa4e131a}
 .jump-input input{flex:1;font-size:18px;font-weight:600}
 .jump-pop section,.group-row{margin-top:19px}
 .jump-pop h3,.topic-picker h3,.dialog-title{font-size:14px;font-weight:650;margin:0 0 10px;line-height:1.5}
@@ -484,6 +490,7 @@ nav{gap:clamp(18px,2.1vw,34px)}
 .spot-group b{flex-shrink:0;min-width:60px;line-height:38px;color:var(--detail);font-weight:500;font-size:13px}
 .spot-group .pg-key{height:38px;min-width:38px}
 .pg-key.now{color:var(--brand);background:var(--mist)}
+.jump-flag .jump-links .pg-key.now{color:#9b470f;background:#fff6eb;border-color:#f4d5bc}
 .ex-jump{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .ex-jump button{flex-direction:column;height:52px;font-size:13px;border-radius:10px;gap:2px}
 .ex-jump small{font-weight:450;font-size:11px;color:var(--detail)}
@@ -975,7 +982,7 @@ nav{gap:clamp(18px,2.1vw,34px)}
  .folio .page-picks button{background:white;height:33px;border:1px solid #e2e1ef;min-width:33px;padding:0 6px;font-size:13px}
  .folio .page-picks button:hover:not(.selected){color:var(--brand);border-color:var(--brand)}
  .folio .page-picks button.selected{background:var(--brand);color:white}
- .spread-open.is-flagging .spread-view :is(.hot.selected span,.page-picks .selected){background:#ce6d24;border-color:#ce6d24;color:#fff}
+ .spread-open.is-flagging .spread-view :is(.hot.selected span,.page-picks .selected){background:#aa4e13;border-color:#aa4e13;color:#fff}
  .spread-open.is-flagging .spread-view .hot.selected{background:#fd9b1b17;border-color:#de862e}
  .spread-open.is-flagging .reader-note{color:#965620}
  .bookview.spread-view{border-color:#e6e6f1}
