@@ -44,7 +44,7 @@
     if (Object.prototype.hasOwnProperty.call(ready,id)) {
       return Uint8Array.from(atob(ready[id]), c=>c.charCodeAt(0));
     }
-    const path = 'assets/' + id + '.bin' + (id==='catalog'?'?v=2.2':'');
+    const path = 'assets/' + id + '.bin' + (id==='catalog'?'?v=2.2.1':'');
     if (id==='catalog' && window.earlyCatalog) {
       const data=await window.earlyCatalog;
       delete window.earlyCatalog;
@@ -113,7 +113,7 @@
       return;
     }
     // 浏览器缓存了之前的入口页面时，继续支持单独加载和重试。
-    script.src = 'app.js?v=2.2' + (attempt?'&retry='+attempt:'');
+    script.src = 'app.js?v=2.2.1' + (attempt?'&retry='+attempt:'');
     script.onload = finish;
     document.head.appendChild(script);
   }
