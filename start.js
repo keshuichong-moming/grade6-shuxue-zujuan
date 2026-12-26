@@ -10,6 +10,9 @@
   const valid = s => /^[\w-]{22}$/.test(s || '');
   const linkKey = hash => new URLSearchParams(hash.slice(1)).get('k');
 
+  const starter = document.querySelector('#firstAssets');
+  const ready = starter ? JSON.parse(starter.textContent) : {};
+  starter?.remove();
   let opened = '', working = false;
   function getSaved(){
     try { return localStorage.getItem(saveAs); } catch { return null; }
@@ -38,6 +41,9 @@
   };
   const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
   async function getBytes(id){
+    if (Object.prototype.hasOwnProperty.call(ready,id)) {
+      return Uint8Array.from(atob(ready[id]), c=>c.charCodeAt(0));
+    }
     const path = 'assets/' + id + '.bin' + (id==='catalog'?'?v=2.0':'');
     if (id==='catalog' && window.earlyCatalog) {
       const data=await window.earlyCatalog;
@@ -65,18 +71,30 @@
   }
   async function fetchFile(id,key){
     const data = await getBytes(id);
-    return crypto.subtle.decrypt({name:'AES-GCM', iv:data.subarray(0,12),
+    const output = await crypto.subtle.decrypt({name:'AES-GCM', iv:data.subarray(0,12),
       additionalData:encoder.encode(id)}, key, data.subarray(12));
+    delete ready[id];
+    return output;
+  }
+  async function readCatalog(key){
+    if (ready.catalogGzip && typeof DecompressionStream === 'function') {
+      const bytes = await fetchFile('catalogGzip',key);
+      try {
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return await new Response(stream).arrayBuffer();
+      } catch { /* 部分早期浏览器只支持部分压缩方式，继续使用原版目录。 */ }
+    }
+    return fetchFile('catalog',key);
   }
   function loadApp(attempt=0){
     const script = document.createElement('script');
-    script.src = 'app.js?v=2.0' + (attempt?'&retry='+attempt:'');
+    const packed = document.querySelector('#firstProgram');
     script.onerror = () => {
       script.remove();
       if (attempt<2) setTimeout(()=>loadApp(attempt+1),750);
       else failNetwork();
     };
-    script.onload = () => {
+    const finish = () => {
       if (!document.querySelector('#stage .question, .review-layout, .bookview')) {
         failNetwork();
         return;
@@ -84,6 +102,17 @@
       document.body.classList.remove('opening');
       gate.remove();
     };
+    if (packed) {
+      script.textContent = packed.textContent;
+      packed.remove();
+      document.head.appendChild(script);
+      script.remove();
+      finish();
+      return;
+    }
+    // 浏览器缓存了之前的入口页面时，继续支持单独加载和重试。
+    script.src = 'app.js?v=2.0' + (attempt?'&retry='+attempt:'');
+    script.onload = finish;
     document.head.appendChild(script);
   }
   async function openBook(){
@@ -100,7 +129,7 @@
     try {
       const bytes = Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'=='), c=>c.charCodeAt(0));
       const key = await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
-      const catalog = await fetchFile('catalog',key);
+      const catalog = await readCatalog(key);
       window.BOOK = JSON.parse(new TextDecoder().decode(catalog));
       opened = token;
       try {localStorage.setItem(saveAs, token);} catch {}
