@@ -95,12 +95,14 @@
       else failNetwork();
     };
     const finish = () => {
-      if (!document.querySelector('#stage .question, .review-layout, .bookview')) {
+      if (!document.querySelector('#stage .question, .review-layout, .bookview, .editor-head')) {
         failNetwork();
         return;
       }
       document.body.classList.remove('opening');
       gate.remove();
+      // 刷新后可能直接回到试卷预览，等预览容器实际可见再按宽度缩放。
+      if (document.querySelector('#sheets')) window.sizePaper?.();
     };
     if (packed) {
       script.textContent = packed.textContent;
@@ -111,7 +113,7 @@
       return;
     }
     // 浏览器缓存了之前的入口页面时，继续支持单独加载和重试。
-    script.src = 'app.js?v=2.0' + (attempt?'&retry='+attempt:'');
+    script.src = 'app.js?v=2.1' + (attempt?'&retry='+attempt:'');
     script.onload = finish;
     document.head.appendChild(script);
   }

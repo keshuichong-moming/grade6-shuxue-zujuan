@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="拾题">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <meta name="shiti-version" content="2.0.2">
+  <meta name="shiti-version" content="2.1">
   <style>
 :root{--ink:#20243a;--soft:#73788e;--muted:#858ba1;--line:#e8e9f1;--brand:#6352eb;--light:#f0eeff;--bg:#f5f6fb;--header:72px;--pad:clamp(20px,3.25vw,66px);--space:clamp(16px,1.55vw,28px);--start:calc(var(--header) + var(--space));--radius:17px;color-scheme:light;font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -1323,11 +1323,10 @@ function onPaper(item){
 }
 let latest=[],readySheets=Promise.resolve(),renderSeq=0;
 function sizePaper(){
- const container=$('#sheets'); if(!container)return;
+ const container=$('#sheets'); if(!container?.clientWidth)return;
  const scale=container.clientWidth/(210*mmToPx);
  $$('.sheet-outer',container).forEach(el=>{el.style.height=(297*mmToPx*scale)+'px';$('.sheet',el).style.transform='scale('+scale+')'})
 }
-window.addEventListener('resize',sizePaper);
 function showPageCounts(sheets){
  // 每一档都按当前选题及手调留白计算，标出的页数与切换后的预览一致。
  $$('[data-gap]').forEach(btn=>{
@@ -1376,7 +1375,7 @@ function updatePaper(){
 function renderEditor(top=true){
  const scroll=$('.reorder',other)?.scrollTop||0;
  const showOptions=!top&&$('.adjust')?.classList.contains('expanded');
- view('edit');
+ view('edit');savePlace();
  other.innerHTML=`<div class="editor-head"><button class="return" data-act="editorBack">${icon('back')}${editorFrom==='review'?'返回配题':editorFrom==='library'?'我的试卷':'返回选题'}</button><h1>试卷预览</h1><span id="paperInfo" role="status"></span>
  <div class="export-btns"><button class="btn" data-act="save">${icon('save',17)}${editing?'保存修改':'保存试卷'}</button>${editing?'<button class="save-as" data-act="saveAs">另存一份</button>':''}
  <button class="btn" data-act="print">${icon('print',17)}打印</button>
@@ -1814,7 +1813,6 @@ function clearDeck(){
  document.body.classList.remove('printing-set');
  $('#printDeck')?.remove();
 }
-window.addEventListener('afterprint',clearDeck);
 // 无论从哪个入口出卷，都复用同一个 A4 排版器。打印准备失败时绝不输出缺图的页面。
 let preparingPaper=false;
 async function outputPapers(sets,output='print',confirmed=false){
@@ -1881,9 +1879,6 @@ function turnBook(delta){
  if(useSpread()&&delta===1&&page+1>=maxPage)return;
  goto(clamp(page+(useSpread()?2:1)*delta,-4,maxPage))
 }
-wideBook.addEventListener('change',()=>{
- if(mode==='book'&&screen==='home'&&pairView){drawStage();drawBasket()}
-});
 function spreadView(btns,select){
  const faces=spreadNumbers();
  const entries=faces.map(n=>{
@@ -2309,6 +2304,7 @@ function renderReview(force=false){
  $('.review-controls').scrollTop=cfgScroll;
  hydrateReview();
  bindReview();
+ savePlace();
 }
 let planObserver=null;
 function hydrateReview(){
@@ -2476,6 +2472,54 @@ function toggleInRelated(q,b){
  $('#finishPeer').textContent='完成 · 已选 '+chosen.length+' 题';refresh(true)
 }
 
+// 仅本标签的浏览记录保留配题过程。地址只标明所在页面，刷新和另开链接互不干扰。
+const resumeFields='src set topics seeds size level policy skip tools gap tab rev lastMode more showAll collapsed advancedOnly stamp'.split(' ');
+function savePlace(){
+ try{
+  const book=mode==='book'&&screen==='home',edit=screen==='edit',review=screen==='review'||(edit&&editorFrom==='review');
+  if(!edit&&!review&&!book){
+   if(history.state?.shiti)history.replaceState(null,'');
+   return
+  }
+  const place={v:1,screen,mode};
+  if(book||edit&&mode==='book'){
+   Object.assign(place,{page,pairView,zoom,mark:flagMode?bookGroup().id:null})
+  }
+  if(review){
+   place.plan=Object.fromEntries(resumeFields.map(k=>[k,plan[k]]));
+   place.lists=plan.sets.map(s=>s.list.map(q=>q.id));
+   place.basket=plan.basketSource?.map(q=>q.id)
+  }
+  if(edit){
+   place.from=editorFrom;
+   place.ids=chosen.map(q=>q.id);
+  }
+  history.replaceState({shiti:place},'')
+ }catch{} // 私密浏览或浏览器限流时仍可正常选题、打印。
+}
+function restorePlan(place){
+ const before={...plan};
+ try{
+  const r=place.plan,lists=place.lists;
+  if(!r||!Array.isArray(lists)||![1,2].includes(lists.length)||!lists[r.tab])return false;
+  if(!['topic','wrong','basket','single'].includes(r.src)||!['plus','exact','new'].includes(r.policy)||
+    !Object.prototype.hasOwnProperty.call(arrangement,r.level)||!paperModes.some(m=>m.gap===r.gap)||
+    !Number.isInteger(r.set)||r.set< -1||r.set>=lessons.sets.length||!Array.isArray(r.topics)||
+    !r.topics.every(t=>groupByTopic().includes(t))||r.seeds&&!r.seeds.every(k=>byId.has(k)))return false;
+  const crops=new Map([...papers.flatMap(p=>p.items),...chosen].filter(x=>x?.crop).map(q=>[q.id,q]));
+  const resolve=ids=>ids.map(k=>{
+   const q=byId.get(k)||crops.get(k);
+   if(!q)throw Error('题目已变更');
+   return q
+  });
+  Object.assign(plan,Object.fromEntries(resumeFields.map(k=>[k,r[k]])),{basketSource:place.basket?resolve(place.basket):null});
+  // 其他标签可能刚切过错题本或调整过题篮，不能拿旧卷覆盖新的选择。
+  if(currentStamp()!==plan.stamp)throw Error('选题范围已变更');
+  plan.sets=lists.map((ids,i)=>({list:resolve(ids),options:planOptions(i)}));
+  return true
+ }catch{Object.assign(plan,before,{basketSource:null});return false}
+}
+
 ;
 'use strict';
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
@@ -2504,6 +2548,11 @@ let papers=saved.papers||[], prefs={...base,...saved.prefs},editing=saved.editin
 let u=0, section='练习一', opened=new Set([0]), mode='list',page=3,query='',kind='',zoom=100,screen='home',cropMode=false,focusBox='',screenBefore='',scrollYBefore=0;
 const routeName=()=>location.hash.slice(1).split('&')[0];
 const firstRoute=routeName();
+function linkedPage(route){
+ if(route==='book')return teacher.lastPage||3;
+ const n=/^book=(-?\d{1,3})$/.exec(route)?.[1];
+ return n!=null&&+n>=-4&&+n<=maxPage?+n:null
+}
 if(firstRoute==='examples')mode='examples';
 let preview=null,drag=null,restoreFn=null,toastClock,bookFocus=0;
 const modal=$('#modal'),stage=$('#stage'),basket=$('#basket'),toc=$('#toc'),search=$('#search'),other=$('#other');
@@ -2837,10 +2886,10 @@ function jumpDialog(){pagePicker()}
 function syncNav(){
  const ex=mode==='examples'&&screen==='home',rv=screen==='review';
  if((screen==='home'||rv)&&location.protocol.startsWith('http')){
-  const route=rv?'review':ex?'examples':'';
+  const route=rv?'review':ex?'examples':mode==='book'?'book='+page:'';
   if(routeName()!==route&&!(route===''&&routeName().startsWith('k='))){
    const dest=window.edition?window.edition.target(route):location.pathname+location.search+(route?'#'+route:'');
-   history.replaceState(null,'',dest);
+   try{history.replaceState(null,'',dest)}catch{}
   }
  }
  $('#selectNav').classList.toggle('active',screen==='home'&&!ex);
@@ -2853,6 +2902,7 @@ function syncNav(){
  search.placeholder=ex?'搜索例题、知识点或页码':'考点、页码或题号，如 37页4题';
  search.setAttribute('aria-label',ex?'搜索例题':'搜索全册题目');
  document.body.classList.toggle('in-examples',ex);
+ if(screen==='home'||screen==='library')savePlace();
 }
 function showExamples(index=-1){
  mode='examples';exampleUnit=index;cropMode=false;
@@ -3060,11 +3110,47 @@ modal.addEventListener('cancel',e=>{if(modal.classList.contains('busy'))e.preven
 window.addEventListener('hashchange',()=>{
  if(routeName()==='examples')showExamples();
  else if(routeName()==='review')openReview();
- else if(mode==='examples'||screen==='review')$('#selectNav').click();
+ else if(linkedPage(routeName())!==null){
+  const n=linkedPage(routeName());
+  if(screen!=='home')view('home');
+  flagMode=false;zoom=100;goto(n);drawBasket()
+ }else if(mode!=='list'||screen!=='home'){
+  mode='list';flagMode=cropMode=false;resetSearch();scrollYBefore=0;goHome()
+ }
 });
 if(!navigator.platform.includes('Mac'))$('#shortcut').textContent='Ctrl K';
-drawToc();drawStage();drawBasket();
-if(firstRoute==='review')openReview('topic');
+function beginPicking(){
+ const entry=history.state?.shiti,place=entry?.v===1?entry:null;
+ const previous=place?.screen==='edit'&&chosen.length&&JSON.stringify(place.ids)===JSON.stringify(chosen.map(q=>q.id));
+ const last=(previous||location.protocol==='file:'&&place?.screen==='home')&&place.mode==='book'?place.page:linkedPage(firstRoute);
+ if(last!==null&&Number.isInteger(last)&&last>=-4&&last<=maxPage){
+  mode='book';
+  if(place?.page===last){
+   pairView=!!place.pairView;zoom=clamp(+place.zoom||100,75,225);
+   flagMode=!!place.mark&&bookGroup().id===place.mark
+  }
+  goto(last)
+ }
+ drawBasket();
+ if(previous){
+  if(place.from==='review'&&restorePlan(place))editorFrom='review';
+  else editorFrom=place.from==='library'?'library':'home';
+  renderEditor();return
+ }
+ if(firstRoute==='review'||place?.screen==='review'&&location.protocol==='file:'){
+  if(place?.screen==='review'&&restorePlan(place)){view('review');renderReview()}
+  else openReview('topic');
+  return
+ }
+ if(mode!=='book'){drawToc();drawStage()}
+}
+// 离线版分文件加载，所依赖的选择器和状态全部就绪后，再接收浏览器事件。
+window.addEventListener('resize',sizePaper);
+window.addEventListener('afterprint',clearDeck);
+wideBook.addEventListener('change',()=>{
+ if(mode==='book'&&screen==='home'&&pairView){drawStage();drawBasket()}
+});
+beginPicking();
 </script>
   <script>
 'use strict';
@@ -3164,12 +3250,14 @@ if(firstRoute==='review')openReview('topic');
       else failNetwork();
     };
     const finish = () => {
-      if (!document.querySelector('#stage .question, .review-layout, .bookview')) {
+      if (!document.querySelector('#stage .question, .review-layout, .bookview, .editor-head')) {
         failNetwork();
         return;
       }
       document.body.classList.remove('opening');
       gate.remove();
+      // 刷新后可能直接回到试卷预览，等预览容器实际可见再按宽度缩放。
+      if (document.querySelector('#sheets')) window.sizePaper?.();
     };
     if (packed) {
       script.textContent = packed.textContent;
@@ -3180,7 +3268,7 @@ if(firstRoute==='review')openReview('topic');
       return;
     }
     // 浏览器缓存了之前的入口页面时，继续支持单独加载和重试。
-    script.src = 'app.js?v=2.0' + (attempt?'&retry='+attempt:'');
+    script.src = 'app.js?v=2.1' + (attempt?'&retry='+attempt:'');
     script.onload = finish;
     document.head.appendChild(script);
   }
