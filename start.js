@@ -9,7 +9,7 @@
   const encoder = new TextEncoder();
   const valid = s => /^[\w-]{22}$/.test(s || '');
   const linkKey = hash => new URLSearchParams(hash.slice(1)).get('k');
-  const isExamples = () => location.hash.split('&')[0] === '#examples';
+
   let opened = '', working = false;
   function getSaved(){
     try { return localStorage.getItem(saveAs); } catch { return null; }
@@ -38,7 +38,7 @@
   };
   const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
   async function getBytes(id){
-    const path = 'assets/' + id + '.bin';
+    const path = 'assets/' + id + '.bin' + (id==='catalog'?'?v=2.0':'');
     for (let attempt=0;attempt<3;attempt++) {
       if (attempt) {
         if (id==='catalog') note.textContent='正在重新连接教材…';
@@ -65,7 +65,7 @@
   }
   function loadApp(attempt=0){
     const script = document.createElement('script');
-    script.src = 'app.js?v=1.2.1' + (attempt?'&retry='+attempt:'');
+    script.src = 'app.js?v=2.0' + (attempt?'&retry='+attempt:'');
     script.onerror = () => {
       script.remove();
       if (attempt<2) setTimeout(()=>loadApp(attempt+1),750);
@@ -96,8 +96,7 @@
       opened = token;
       try {localStorage.setItem(saveAs, token);} catch {}
       window.edition = {
-        isExamples,
-        target(ex) {return location.pathname + location.search + (ex?'#examples&k=':'#k=') + token;},
+        target(route) {return location.pathname+location.search+'#'+(route?route+'&':'')+'k='+token;},
         async picture(id) {
           const data = await fetchFile(id,key);
           return URL.createObjectURL(new Blob([data],{type:'image/webp'}));

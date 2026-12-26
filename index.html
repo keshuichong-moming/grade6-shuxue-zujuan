@@ -14,8 +14,8 @@
   <meta name="apple-mobile-web-app-title" content="拾题">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=1.2.1">
-  <link rel="preload" href="start.js?v=1.2.2" as="script">
+  <link rel="stylesheet" href="style.css?v=2.0">
+  <link rel="preload" href="start.js?v=2.0" as="script">
 </head>
 <body class="opening">
   <section id="opening" aria-live="polite">
@@ -34,10 +34,11 @@
     <button class="brand" data-act="browse" aria-label="拾题首页"><img src="logo.svg" alt=""><span>拾题</span></button>
     <nav aria-label="主要功能">
       <button data-act="browse" class="nav-tab active" id="selectNav"><i data-icon="book"></i>教材选题</button>
+      <button data-act="review" class="nav-tab" id="reviewNav"><i data-icon="target"></i>复习组卷</button>
       <button data-act="examples" class="nav-tab" id="exampleNav"><i data-icon="edit"></i>例题练习</button>
       <button data-act="library" class="nav-tab" id="libraryNav"><i data-icon="folder"></i>我的试卷</button>
     </nav>
-    <div class="top-right"><label class="search"><i data-icon="search"></i><input id="search" placeholder="搜索题目、知识点或页码" aria-label="搜索全册题目" type="search" autocomplete="off"><kbd id="shortcut">⌘ K</kbd></label>
+    <div class="top-right"><label class="search"><i data-icon="search"></i><input id="search" placeholder="考点、页码或题号，如 37页4题" aria-label="搜索全册题目" type="search" autocomplete="off"><kbd id="shortcut">⌘ K</kbd></label>
     <button data-act="mobileSearch" aria-label="搜索" class="square phone-search"><i data-icon="search"></i></button>
     <button data-act="help" class="help" aria-label="使用帮助"><i data-icon="help"></i><span>使用帮助</span></button></div>
   </div></header>
@@ -49,13 +50,13 @@
     <div id="dock"></div>
   </main>
   <main id="other" hidden></main>
-  <dialog id="modal"></dialog>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
   <div id="notice" role="status" aria-live="polite"></div>
   <noscript>请在浏览器中启用 JavaScript 以打开教材和组卷。</noscript>
 <script>
     (function start(attempt){
       const script=document.createElement('script');
-      script.src='start.js?v=1.2.2'+(attempt?'&retry='+attempt:'');
+      script.src='start.js?v=2.0'+(attempt?'&retry='+attempt:'');
       script.onerror=()=>{
         if (attempt<2) return setTimeout(()=>start(attempt+1),650);
         document.querySelector('#open-note').textContent='连接暂时中断，请检查网络后重试。';
