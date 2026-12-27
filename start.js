@@ -1,6 +1,8 @@
 'use strict';
 (() => {
   const saveAs = 'shiti-pep6-book-access-v1';
+  const bookPath = document.documentElement.dataset.path || '';
+  const entries = document.documentElement.dataset.entries?.split(',') || ['index.html'];
   const gate = document.querySelector('#opening');
   const note = document.querySelector('#open-note');
   const form = document.querySelector('#open-form');
@@ -29,10 +31,19 @@
   retry.onclick = () => location.reload();
   form.onsubmit = event => {
     event.preventDefault();
-    let hash = '';
-    try { hash = new URL(input.value.trim()).hash; } catch {}
+    let hash = '', entry = '';
+    try {
+      const paste = new URL(input.value.trim());
+      hash = paste.hash;
+      entry = paste.pathname.split('/').pop() || 'index.html';
+    } catch {}
     if (!valid(linkKey(hash))) {
       showForm('链接不完整，请复制包含 # 后面内容的完整网址。');
+      return;
+    }
+    const here = location.pathname.split('/').pop() || 'index.html';
+    if (entry!==here && entries.includes(entry)) {
+      location.replace(new URL(entry+hash,location.href));
       return;
     }
     history.replaceState(null,'',location.pathname + hash);
@@ -40,11 +51,11 @@
     openBook();
   };
   const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
-  async function getBytes(id){
-    if (Object.prototype.hasOwnProperty.call(ready,id)) {
+  async function getBytes(id,dir){
+    if (dir===bookPath && Object.prototype.hasOwnProperty.call(ready,id)) {
       return Uint8Array.from(atob(ready[id]), c=>c.charCodeAt(0));
     }
-    const path = 'assets/' + id + '.bin' + (id==='catalog'?'?v=2.2.1':'');
+    const path = 'assets/' + dir + id + '.bin' + (id==='catalog'?'?v=3.0.0':'');
     if (id==='catalog' && window.earlyCatalog) {
       const data=await window.earlyCatalog;
       delete window.earlyCatalog;
@@ -69,11 +80,11 @@
       }
     }
   }
-  async function fetchFile(id,key){
-    const data = await getBytes(id);
+  async function fetchFile(id,key,dir=bookPath){
+    const data = await getBytes(id,dir);
     const output = await crypto.subtle.decrypt({name:'AES-GCM', iv:data.subarray(0,12),
-      additionalData:encoder.encode(id)}, key, data.subarray(12));
-    delete ready[id];
+      additionalData:encoder.encode(dir+id)}, key, data.subarray(12));
+    if (dir===bookPath) delete ready[id];
     return output;
   }
   async function readCatalog(key){
@@ -113,7 +124,7 @@
       return;
     }
     // 浏览器缓存了之前的入口页面时，继续支持单独加载和重试。
-    script.src = 'app.js?v=2.2.1' + (attempt?'&retry='+attempt:'');
+    script.src = 'app.js?v=3.0.0' + (attempt?'&retry='+attempt:'');
     script.onload = finish;
     document.head.appendChild(script);
   }
@@ -137,8 +148,8 @@
       try {localStorage.setItem(saveAs, token);} catch {}
       window.edition = {
         target(route) {return location.pathname+location.search+'#'+(route?route+'&':'')+'k='+token;},
-        async picture(id) {
-          const data = await fetchFile(id,key);
+        async picture(id,dir=bookPath) {
+          const data = await fetchFile(id,key,dir);
           return URL.createObjectURL(new Blob([data],{type:'image/webp'}));
         }
       };
