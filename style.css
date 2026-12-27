@@ -1171,6 +1171,19 @@ dialog.sheet-check{width:min(680px,94vw)}
 .shelf-modal .shelf-label{overflow-wrap:anywhere}
 
 
+/* 移动端收起设置时，简短的操作提示已经放在页码下方。 */
+@media(max-width:805px){
+ .adjust:not(.expanded) .print-alert .paper-hint-action{display:none}
+}
+/* 题图正在读取时保留原有尺寸，避免慢速网络中出现两行摘要。 */
+.qbody:has(img:not(.loaded)){position:relative}
+.qbody img:not(.loaded){opacity:0}
+.qbody:has(img:not(.loaded))::after{
+ content:"正在加载题图…";display:flex;align-items:center;justify-content:center;
+ position:absolute;inset:9px 0 4px;font-size:12px;line-height:1.4;color:#6c7291;
+ background:#f8f9fd;border-radius:8px;pointer-events:none
+}
+
 body.opening{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--bg);padding:18px}
 body.opening > :not(#opening):not(noscript){display:none!important}
 #opening{background:white;padding:34px 28px;text-align:center;max-width:430px;width:100%;border-radius:24px;border:1px solid var(--line);box-shadow:0 9px 32px #3a36720a}

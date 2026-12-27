@@ -1189,6 +1189,19 @@ dialog.sheet-check{width:min(680px,94vw)}
 .shelf-modal .shelf-label{overflow-wrap:anywhere}
 
 
+/* 移动端收起设置时，简短的操作提示已经放在页码下方。 */
+@media(max-width:805px){
+ .adjust:not(.expanded) .print-alert .paper-hint-action{display:none}
+}
+/* 题图正在读取时保留原有尺寸，避免慢速网络中出现两行摘要。 */
+.qbody:has(img:not(.loaded)){position:relative}
+.qbody img:not(.loaded){opacity:0}
+.qbody:has(img:not(.loaded))::after{
+ content:"正在加载题图…";display:flex;align-items:center;justify-content:center;
+ position:absolute;inset:9px 0 4px;font-size:12px;line-height:1.4;color:#6c7291;
+ background:#f8f9fd;border-radius:8px;pointer-events:none
+}
+
 body.opening{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--bg);padding:18px}
 body.opening > :not(#opening):not(noscript){display:none!important}
 #opening{background:white;padding:34px 28px;text-align:center;max-width:430px;width:100%;border-radius:24px;border:1px solid var(--line);box-shadow:0 9px 32px #3a36720a}
@@ -1250,7 +1263,7 @@ body.opening > :not(#opening):not(noscript){display:none!important}
       <script id="firstProgram" type="text/plain">
 'use strict';
 // 由制作工具/书架/书目.json 生成。
-const bookshelf=[{"id":"pep6","entry":"index.html","dir":"","name":"六年级上册","short":"六上","code":"拾题6上","pages":126,"first":3,"jump":119,"last":118,"special":{"119":"后记","120":"空白页","121":"封底"},"count":286,"examples":29,"search":["37页4题","37页6题","练习七第6题","圆的面积"],"preload":["q3_1","q42_3","q37_6"],"samples":[["example10","六年级上册数学综合练习","含数对、计算、图形和应用题","q4_1 q19_1 q23_2 q37_3 q42_3 q57_1 q66_5 q83_2 q85_1 q92_3"],["example20","六年级上册数学单元复习","分数乘除法、圆、百分数","q19_5 q19_7 q23_5 q24_2 q29_2 q37_2 q37_6 q42_1 q42_4 q42_6 q52_2 q58_4 q58_5 q66_3 q67_4 q83_5 q87_2 q92_1 q94_3 q94_8"],["mixed10","六年级数学综合练习","例题、分数计算与作图，需备圆规","q42_2 q19_4 q24_3 e27_6 q4_1 q50_1 e90_4 q83_7 q83_1 q91_1"],["mixed3","数学随堂练习","长资料与短题混排，附空白统计表","q37_3 q114_3 q82_1"]]},{"id":"pep3","entry":"grade3.html","dir":"g3/","name":"三年级上册","short":"三上","code":"拾题3上","pages":114,"first":4,"jump":107,"last":102,"special":{"103":"自我评价","104":"后记","105":"附页 1","106":"空白页","107":"附页 2","108":"空白页","109":"封底"},"count":313,"examples":36,"search":["23页3题","23页3题","练习九第4题","混合运算"],"preload":["g3q4_2","g3q7_1","g3q8_1","g3q7_2","g3q9_2","g3q9_4"],"samples":[["example10","三年级上册数学综合练习","看图、计算、长度单位和解决问题","g3q4_2 g3q7_2 g3e12_1 g3q22_2 g3q27_3 g3q43_1 g3q46_5 g3q62_2 g3q75_2 g3q88_4"],["example20","三年级上册数学期末复习","来自七个单元，含例题和多步应用题","g3q99_1 g3q9_2 g3q10_2 g3q15_3 g3e14_1 g3q21_1 g3q23_3 g3q27_3 g3q30_1 g3q42_1 g3q44_1 g3q46_5 g3q53_2 g3q62_2 g3q69_1 g3q75_2 g3q81_1 g3q91_1 g3q88_4 g3q99_4"],["mixed10","三年级数学例题再练","10 道学生版例题，练习读图、列式与解答","g3e1_1 g3e6_1 g3e8_1 g3e22_1 g3e40_1 g3e50_1 g3e62_1 g3e76_1 g3e81_1 g3e87_1"],["ruler","长度测量与画线段","准备直尺和圆规，按实际大小打印","g3q21_2 g3q23_1 g3q23_5 g3q65_2 g3q64_2"]]}];
+const bookshelf=[{"id":"pep6","entry":"index.html","dir":"","name":"六年级上册","short":"六上","code":"拾题6上","pages":126,"first":3,"jump":119,"last":118,"special":{"119":"后记","120":"空白页","121":"封底"},"count":286,"examples":29,"search":["37页4题","37页6题","练习七第6题","圆的面积"],"preload":["q3_1","q42_3","q37_6"],"guides":"为方格作图、数对题和较长的解答区添加浅色辅助线","samples":[["example10","六年级上册数学综合练习","含数对、计算、图形和应用题","q4_1 q19_1 q23_2 q37_3 q42_3 q57_1 q66_5 q83_2 q85_1 q92_3"],["example20","六年级上册数学单元复习","分数乘除法、圆、百分数","q19_5 q19_7 q23_5 q24_2 q29_2 q37_2 q37_6 q42_1 q42_4 q42_6 q52_2 q58_4 q58_5 q66_3 q67_4 q83_5 q87_2 q92_1 q94_3 q94_8"],["mixed10","六年级数学综合练习","例题、分数计算与作图，需备圆规","q42_2 q19_4 q24_3 e27_6 q4_1 q50_1 e90_4 q83_7 q83_1 q91_1"],["mixed3","数学随堂练习","长资料与短题混排，附空白统计表","q37_3 q114_3 q82_1"]]},{"id":"pep3","entry":"grade3.html","dir":"g3/","name":"三年级上册","short":"三上","code":"拾题3上","pages":114,"first":4,"jump":107,"last":102,"special":{"103":"自我评价","104":"后记","105":"附页 1","106":"空白页","107":"附页 2","108":"空白页","109":"封底"},"count":313,"examples":36,"search":["23页3题","23页3题","练习九第4题","混合运算"],"preload":["g3q4_2","g3q5_1","g3q7_1","g3q10_2","g3q8_2","g3q9_5","g3q10_3"],"guides":"列竖式时显示对位方格，长解答区显示浅色横线","samples":[["example10","三年级上册数学综合练习","看图、计算、长度单位和解决问题","g3q4_2 g3q7_2 g3e12_1 g3q22_2 g3q27_3 g3q43_1 g3q46_5 g3q62_2 g3q75_2 g3q88_4"],["example20","三年级上册数学期末复习","来自七个单元，含例题和多步应用题","g3q99_1 g3q9_2 g3q10_2 g3q15_3 g3e14_1 g3q21_1 g3q23_3 g3q27_3 g3q30_1 g3q42_1 g3q44_1 g3q46_5 g3q53_2 g3q62_2 g3q69_1 g3q75_2 g3q81_1 g3q91_1 g3q88_4 g3q99_4"],["mixed10","三年级数学例题再练","10 道学生版例题，练习读图、列式与解答","g3e1_1 g3e6_1 g3e8_1 g3e22_1 g3e40_1 g3e50_1 g3e62_1 g3e76_1 g3e81_1 g3e87_1"],["ruler","长度测量与画线段","准备直尺和圆规，按实际大小打印","g3q21_2 g3q23_1 g3q23_5 g3q65_2 g3q64_2"]]}];
 const currentBook=bookshelf.find(b=>b.id===document.documentElement.dataset.book)||bookshelf[0];
 
 ;
@@ -2011,8 +2024,8 @@ function renderEditor(top=true){
  <div class="field layout-modes"><div class="layout-label">自动排版<button id="resetSpaces" hidden>重置单题留白</button></div>
  <div class="gap-options" role="group" aria-label="排版与答题空间">${paperModes.map(m=>`<button class="btn" data-gap="${m.gap}">${m.name}<small></small></button>`).join('')}</div>
  <div id="pageMap" aria-label="各页题数，点击跳转"></div><div id="cutPaper" hidden></div><div id="saveSheet" hidden></div><small id="checkTip"></small></div>
- <div class="field-inline"><label><input type="checkbox" id="withName" ${prefs.withName?'checked':''}>姓名栏</label><label><input type="checkbox" id="withSource" ${prefs.withSource?'checked':''}>标注出处</label><label title="相邻的短题合适时左右并排，长题和大图自动通栏"><input type="checkbox" id="columns" ${prefs.columns===false?'':'checked'}>短题并排</label><label title="${currentBook.id==='pep3'?'为列竖式的算式添加对位方格，长解答区添加浅色横线':'为方格作图、数对题和较长的解答区添加浅色辅助线'}"><input type="checkbox" id="guides" ${prefs.guides===false?'':'checked'}>答题辅助线</label></div>
- <p class="hint${chosen.some(q=>q.appendix||q.trueSize)?' print-alert':''}"><span id="pairInfo" hidden></span>${workHint(chosen)?workHint(chosen)+'。':''}点题面可放大、调留白。${printNotes(chosen)?' · '+esc(printNotes(chosen)):''}${appendixButton(chosen)}</p></div>
+ <div class="field-inline"><label><input type="checkbox" id="withName" ${prefs.withName?'checked':''}>姓名栏</label><label><input type="checkbox" id="withSource" ${prefs.withSource?'checked':''}>标注出处</label><label title="相邻的短题合适时左右并排，长题和大图自动通栏"><input type="checkbox" id="columns" ${prefs.columns===false?'':'checked'}>短题并排</label><label title="${esc(currentBook.guides||'为答题区添加浅色辅助线')}"><input type="checkbox" id="guides" ${prefs.guides===false?'':'checked'}>答题辅助线</label></div>
+ <p class="hint${chosen.some(q=>q.appendix||q.trueSize)?' print-alert':''}"><span id="pairInfo" hidden></span>${workHint(chosen)?workHint(chosen)+'。':''}<span class="paper-hint-action">点题面可放大、调留白。</span>${esc(printNotes(chosen))}${appendixButton(chosen)}</p></div>
  <div class="edit-heading"><b>题目顺序</b><button class="text-btn" data-act="record">${icon('flag',15)}按题号记错题</button></div>
  <div class="reorder">${chosen.map((q,i)=>row(q,i,true)).join('')}</div></aside>
  <div id="sheets"></div></div>`;
